@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoanWise AI – Loan Eligibility & Risk Assessment</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Navbar -->
+  <nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white">LW</div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white">LoanWise AI</h1>
+          <p class="text-xs text-slate-400">AI-Powered Loan Eligibility & Risk Assessment</p>
+        </div>
+      </div>
+      <div id="nav-user" class="hidden items-center gap-4">
+        <span id="user-badge" class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30"></span>
+        <a href="/docs" target="_blank" class="text-xs text-slate-300 hover:text-white underline">Swagger API</a>
+        <button onclick="logout()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Auth Section -->
+  <section id="auth-section" class="max-w-md mx-auto mt-16 p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl">
+    <div class="flex gap-2 mb-6 bg-slate-950 p-1 rounded-xl">
+      <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white">Login</button>
+      <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white">Register</button>
+    </div>
+
+    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Email</label>
+        <input type="email" id="login-email" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" placeholder="you@example.com" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Password</label>
+        <input type="password" id="login-password" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" placeholder="••••••••" />
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-medium text-sm text-white">Sign In</button>
+      <button type="button" onclick="instantDemoLogin()" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-medium text-sm text-white">⚡ Instant Demo Login</button>
+    </form>
+
+    <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+        <input type="text" id="reg-name" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" placeholder="Aarav Sharma" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Email</label>
+        <input type="email" id="reg-email" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" placeholder="aarav@example.com" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Password (min 6 chars)</label>
+        <input type="password" id="reg-password" required minlength="6" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" placeholder="••••••••" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Role</label>
+        <select id="reg-role" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+          <option value="user">User (Applicant)</option>
+          <option value="admin">Admin (Risk Officer)</option>
+        </select>
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-medium text-sm text-white">Create Account</button>
+    </form>
+    <p id="auth-error" class="mt-3 text-xs text-rose-400 hidden"></p>
+  </section>
+
+  <!-- Main App -->
+  <main id="app-section" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+      <button onclick="showTab('dashboard')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white" data-tab="dashboard">Dashboard & Analytics</button>
+      <button onclick="showTab('apply')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 text-slate-300 hover:bg-slate-800" data-tab="apply">Apply for Loan</button>
+      <button onclick="showTab('simulator')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 text-slate-300 hover:bg-slate-800" data-tab="simulator">What-If Simulator</button>
+      <button onclick="showTab('history')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 text-slate-300 hover:bg-slate-800" data-tab="history">Application History</button>
+      <button onclick="showTab('mlops')" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 text-slate-300 hover:bg-slate-800" data-tab="mlops">MLOps & Drift</button>
+    </div>
+
+    <!-- TAB 1: Dashboard -->
+    <div id="tab-dashboard" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+          <p class="text-xs text-slate-400">Total Applications</p>
+          <p id="kpi-total" class="text-2xl font-bold mt-1">0</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+          <p class="text-xs text-slate-400">Approved</p>
+          <p id="kpi-approved" class="text-2xl font-bold mt-1 text-emerald-400">0</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+          <p class="text-xs text-slate-400">Rejected</p>
+          <p id="kpi-rejected" class="text-2xl font-bold mt-1 text-rose-400">0</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+          <p class="text-xs text-slate-400">Avg Approval Probability</p>
+          <p id="kpi-prob" class="text-2xl font-bold mt-1 text-indigo-400">0%</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
+          <h3 class="text-sm font-semibold mb-3">Approved vs Rejected</h3>
+          <canvas id="chart-approval" height="180"></canvas>
+        </div>
+        <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
+          <h3 class="text-sm font-semibold mb-3">Credit Risk Distribution</h3>
+          <canvas id="chart-risk" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Smart Loan Application -->
+    <div id="tab-apply" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <form id="loan-form" onsubmit="submitLoanApplication(event)" class="lg:col-span-5 p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
+        <h3 class="text-base font-semibold">Smart Loan Application</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400">Monthly Income ($)</label>
+            <input type="number" id="app-income" value="6500" min="1" required class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Co-applicant Income ($)</label>
+            <input type="number" id="app-co-income" value="1500" min="0" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Existing Monthly Debt ($)</label>
+            <input type="number" id="app-debt" value="800" min="0" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Loan Amount ($)</label>
+            <input type="number" id="app-amount" value="45000" min="100" required class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Tenure (Months)</label>
+            <input type="number" id="app-tenure" value="60" min="6" max="360" required class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Credit Score (300-850)</label>
+            <input type="number" id="app-credit" value="720" min="300" max="850" required class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Employment Type</label>
+            <select id="app-emp" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+              <option value="Salaried">Salaried</option>
+              <option value="Self-Employed">Self-Employed</option>
+              <option value="Unemployed">Unemployed</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Employment Years</label>
+            <input type="number" step="0.5" id="app-emp-years" value="4" min="0" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Education</label>
+            <select id="app-edu" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+              <option value="Graduate">Graduate</option>
+              <option value="Non-Graduate">Non-Graduate</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Property Area</label>
+            <select id="app-area" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+              <option value="Urban">Urban</option>
+              <option value="Semiurban">Semiurban</option>
+              <option value="Rural">Rural</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-medium text-sm text-white">Evaluate Loan & Generate Report</button>
+          <button type="button" onclick="instantEvaluate()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-medium text-sm text-white">⚡ Instant</button>
+        </div>
+      </form>
+
+      <div id="prediction-result" class="lg:col-span-7 p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-4">
+        <p class="text-sm text-slate-400">Submit the loan application form to view AI Prediction, Credit Risk Classification, and SHAP Explainability.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: What-If Simulator -->
+    <div id="tab-simulator" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-4">
+        <h3 class="text-base font-semibold">Real-Time What-If Simulator</h3>
+        <div>
+          <div class="flex justify-between text-xs"><span class="text-slate-400">Monthly Income</span><span id="sim-income-val" class="font-semibold">$6,500</span></div>
+          <input type="range" id="sim-income" min="1500" max="25000" step="250" value="6500" oninput="runSimulator()" class="w-full accent-indigo-500" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs"><span class="text-slate-400">Loan Amount</span><span id="sim-amount-val" class="font-semibold">$45,000</span></div>
+          <input type="range" id="sim-amount" min="5000" max="200000" step="2500" value="45000" oninput="runSimulator()" class="w-full accent-indigo-500" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs"><span class="text-slate-400">Credit Score</span><span id="sim-credit-val" class="font-semibold">720</span></div>
+          <input type="range" id="sim-credit" min="350" max="850" step="5" value="720" oninput="runSimulator()" class="w-full accent-indigo-500" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs"><span class="text-slate-400">Existing Monthly Debt</span><span id="sim-debt-val" class="font-semibold">$800</span></div>
+          <input type="range" id="sim-debt" min="0" max="10000" step="100" value="800" oninput="runSimulator()" class="w-full accent-indigo-500" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs"><span class="text-slate-400">Tenure (Months)</span><span id="sim-tenure-val" class="font-semibold">60</span></div>
+          <input type="range" id="sim-tenure" min="12" max="240" step="12" value="60" oninput="runSimulator()" class="w-full accent-indigo-500" />
+        </div>
+      </div>
+      <div id="sim-output" class="lg:col-span-7 p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-4">
+        <p class="text-sm text-slate-400">Adjust sliders to see real-time prediction updates.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: Application History -->
+    <div id="tab-history" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap gap-3 items-center justify-between">
+        <div class="flex gap-2">
+          <input type="text" id="filter-search" placeholder="Search Application ID..." class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" oninput="loadHistory()" />
+          <select id="filter-risk" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" onchange="loadHistory()">
+            <option value="">All Risk Levels</option>
+            <option value="Low">Low Risk</option>
+            <option value="Medium">Medium Risk</option>
+            <option value="High">High Risk</option>
+          </select>
+        </div>
+        <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-medium text-white">Export CSV</button>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-950 text-slate-400 uppercase">
+            <tr>
+              <th class="p-3">App ID</th>
+              <th class="p-3">Income</th>
+              <th class="p-3">Loan</th>
+              <th class="p-3">DTI</th>
+              <th class="p-3">Prediction</th>
+              <th class="p-3">Prob</th>
+              <th class="p-3">Risk</th>
+              <th class="p-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5: MLOps & Drift -->
+    <div id="tab-mlops" class="tab-panel hidden space-y-6">
+      <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
+        <h3 class="text-sm font-semibold mb-3">Model Performance Comparison</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-950 text-slate-400">
+              <tr>
+                <th class="p-2.5">Model</th>
+                <th class="p-2.5">Accuracy</th>
+                <th class="p-2.5">Precision</th>
+                <th class="p-2.5">Recall</th>
+                <th class="p-2.5">F1 Score</th>
+                <th class="p-2.5">ROC-AUC</th>
+              </tr>
+            </thead>
+            <tbody id="ml-comparison-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-sm font-semibold">Data Drift Monitoring</h3>
+          <span id="drift-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800"></span>
+        </div>
+        <div id="drift-table-container" class="text-xs text-slate-300"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
